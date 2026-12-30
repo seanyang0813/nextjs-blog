@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getAllPostIds, getPostData, getSortedPostsData } from '@/lib/posts'
 
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return getAllPostIds().map((id) => ({ id }))
 }
@@ -14,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params
   const post = await getPostData(id)
-  if (!post) return { title: 'Post not found' }
+  if (!post || post.draft) return { title: 'Post not found' }
 
   return {
     title: post.title,
@@ -36,7 +38,7 @@ export default async function PostPage({
   const { id } = await params
   const post = await getPostData(id)
 
-  if (!post) {
+  if (!post || post.draft) {
     notFound()
   }
 
