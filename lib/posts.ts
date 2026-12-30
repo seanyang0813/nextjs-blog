@@ -30,6 +30,16 @@ export interface PostData extends PostMeta {
   contentHtml: string
 }
 
+function normalizeDate(value: unknown): string {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10)
+  }
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return value.trim()
+  }
+  return '1970-01-01'
+}
+
 function formatDotDate(dateStr: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr)
   if (!match) return dateStr
@@ -88,7 +98,7 @@ export function getSortedPostsData(): PostMeta[] {
       const fileContents = fs.readFileSync(fullPath, 'utf8')
       const { data, content } = matter(fileContents)
 
-      const date = typeof data.date === 'string' ? data.date : '1970-01-01'
+      const date = normalizeDate(data.date)
       const title = typeof data.title === 'string' ? data.title : id
       const summary =
         typeof data.summary === 'string' && data.summary.trim().length > 0
@@ -159,7 +169,7 @@ export async function getPostData(id: string): Promise<PostData | null> {
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(content)
 
-  const date = typeof data.date === 'string' ? data.date : '1970-01-01'
+  const date = normalizeDate(data.date)
   const title = typeof data.title === 'string' ? data.title : id
   const summary =
     typeof data.summary === 'string' && data.summary.trim().length > 0
